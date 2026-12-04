@@ -1,3 +1,4 @@
+import 'package:library_project/components/my_elevated_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SigninScreen extends StatelessWidget {
@@ -46,24 +47,14 @@ class SigninScreen extends StatelessWidget {
               ),
 
               SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  backgroundColor: const Color.fromARGB(255, 43, 102, 203),
-                  minimumSize: Size(double.infinity, 50),
-                ),
-                child: Text("sign in"),
-              ),
+              MyElevatedButton(text: "sign in", color: Colors.blue),
               SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: () {
+              MyElevatedButton(
+                text: "return to log in page",
+                textColor: Colors.black,
+                ontap: () {
                   Navigator.pop(context);
                 },
-                style: ElevatedButton.styleFrom(
-                  minimumSize: Size(double.infinity, 50),
-                ),
-                child: Text("return to log in page"),
               ),
             ],
           ),

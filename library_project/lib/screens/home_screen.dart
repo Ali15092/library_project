@@ -1,96 +1,45 @@
-import 'package:library_project/components/Book_component.dart';
+import 'package:library_project/components/my_choice_chip.dart';
+import 'package:library_project/components/my_grid_view.dart';
+import 'package:library_project/constants/styles.dart';
+import 'package:library_project/constants/myWidgets.dart';
 import 'package:library_project/models/book.dart';
 import 'package:library_project/services/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
-class homeScreen extends StatelessWidget {
+class HomeScreen extends StatelessWidget {
   new({super.key});
   @override
-  List<Book> books = Testing().bookList;
+  final List<Book> books = Testing().bookList;
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color.fromARGB(255, 121, 125, 131),
+      backgroundColor: Color(Styles.scaffoldColor),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.only(
-            top: 45,
-            right: 20,
-            left: 20,
-            bottom: 16,
-          ),
+          padding: MyWidgets.edges(),
           child: Column(
             children: [
-              SearchBar(leading: Icon(Icons.search), hintText: "search a book"),
               SizedBox(
-                height: 60,
+                height: 50,
+                child: SearchBar(
+                  leading: Icon(Icons.search),
+                  hintText: "search book",
+                ),
+              ),
+              SizedBox(height: Styles.smallSize),
+              SizedBox(
+                height: 50,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.all(1.0),
-                      child: ChoiceChip(
-                        selectedColor: Color.fromARGB(255, 114, 159, 230),
-                        labelStyle: TextStyle(
-                          fontWeight: FontWeight(1000),
-                          fontSize: 16,
-                        ),
-                        label: Text("All"),
-                        selected: true,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(1.0),
-                      child: ChoiceChip(
-                        selectedColor: Color.fromARGB(255, 114, 159, 230),
-                        labelStyle: TextStyle(fontWeight: FontWeight(1000)),
-                        label: Text("Science"),
-                        selected: false,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(1.0),
-                      child: ChoiceChip(
-                        selectedColor: Color.fromARGB(255, 114, 159, 230),
-                        labelStyle: TextStyle(fontWeight: FontWeight(1000)),
-                        label: Text("Kids"),
-                        selected: false,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(1.0),
-                      child: ChoiceChip(
-                        selectedColor: Color.fromARGB(255, 114, 159, 230),
-                        labelStyle: TextStyle(fontWeight: FontWeight(1000)),
-                        label: Text("History"),
-                        selected: false,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(1.0),
-                      child: ChoiceChip(
-                        selectedColor: Color.fromARGB(255, 114, 159, 230),
-                        labelStyle: TextStyle(fontWeight: FontWeight(1000)),
-                        label: Text("Romans"),
-                        selected: false,
-                      ),
-                    ),
+                    MyChoiceChip(text: "All", selected: true),
+                    MyChoiceChip(text: "Kids"),
+                    MyChoiceChip(text: "Science"),
+                    MyChoiceChip(text: "History"),
+                    MyChoiceChip(text: "Novel"),
                   ],
                 ),
               ),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  childAspectRatio: 0.60,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                ),
-                itemCount: books.length,
-                itemBuilder: (BuildContext context, int index) {
-                  return BookComponent(book: books[index]);
-                },
-              ),
+              MyGridViewBuilder(books: books),
             ],
           ),
         ),

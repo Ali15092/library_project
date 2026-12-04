@@ -1,3 +1,5 @@
+import 'package:library_project/components/my_elevated_button.dart';
+import 'package:library_project/constants/myWidgets.dart';
 import 'package:library_project/screens/signin_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,12 +12,7 @@ class LoginScreen extends StatelessWidget {
       backgroundColor: Color.fromARGB(255, 191, 199, 213),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.only(
-            top: 45,
-            right: 20,
-            left: 20,
-            bottom: 16,
-          ),
+          padding: MyWidgets.edges(),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
@@ -64,18 +61,12 @@ class LoginScreen extends StatelessWidget {
                 ],
               ),
 
-              ElevatedButton(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  backgroundColor: const Color.fromARGB(255, 43, 102, 203),
-                  minimumSize: Size(double.infinity, 50),
-                ),
-                child: Text("log in"),
-              ),
+              MyElevatedButton(text: "login", color: Colors.blue),
               SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: () {
+              MyElevatedButton(
+                text: "login",
+                color: Colors.red,
+                ontap: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -85,12 +76,6 @@ class LoginScreen extends StatelessWidget {
                     ),
                   );
                 },
-                style: ElevatedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  backgroundColor: const Color.fromARGB(255, 205, 44, 44),
-                  minimumSize: Size(double.infinity, 50),
-                ),
-                child: Text("sign in"),
               ),
             ],
           ),

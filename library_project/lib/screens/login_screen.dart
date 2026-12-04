@@ -1,3 +1,4 @@
+import 'package:library_project/screens/signin_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -74,7 +75,16 @@ class LoginScreen extends StatelessWidget {
               ),
               SizedBox(height: 12),
               ElevatedButton(
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) {
+                        return SigninScreen();
+                      },
+                    ),
+                  );
+                },
                 style: ElevatedButton.styleFrom(
                   foregroundColor: Colors.white,
                   backgroundColor: const Color.fromARGB(255, 205, 44, 44),

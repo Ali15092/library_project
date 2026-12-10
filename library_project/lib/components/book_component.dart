@@ -12,7 +12,7 @@ class BookComponent extends StatelessWidget {
       borderOnForeground: false,
 
       // color: const Color.fromARGB(255, 58, 57, 57),
-      color: Color(Styles.cardColor),
+      color: Styles.cardColor,
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Column(
@@ -22,7 +22,7 @@ class BookComponent extends StatelessWidget {
               padding: const EdgeInsets.all(1.0),
               child: Container(
                 decoration: BoxDecoration(
-                  border: Border.all(color: Color(Styles.borderColor)),
+                  border: Border.all(color: Styles.borderColor),
                 ),
                 child: Image(width: 125, image: AssetImage(book.image)),
               ),

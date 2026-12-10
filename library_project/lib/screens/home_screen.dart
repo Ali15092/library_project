@@ -10,9 +10,10 @@ class HomeScreen extends StatelessWidget {
   new({super.key});
   @override
   final List<Book> books = Testing().bookList;
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(Styles.scaffoldColor),
+      backgroundColor: Styles.scaffoldColor,
       body: SingleChildScrollView(
         child: Padding(
           padding: MyWidgets.edges(),

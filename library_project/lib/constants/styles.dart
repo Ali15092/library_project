@@ -1,11 +1,13 @@
+import 'dart:ui';
+
 class Styles {
   const Styles._();
 
   //colors
-  static final int scaffoldColor = 0xFF696C76;
-  static final int cardColor = 0xFF373737;
-  static final int fontColor = 0xffffff;
-  static final int borderColor = 0xFFFFC107;
+  static const Color scaffoldColor = Color(0xFF696C76);
+  static const Color cardColor = Color(0xFF373737);
+  static const Color fontColor = Color(0xFFFFFFFF);
+  static const Color borderColor = Color(0xFFFFC107);
 
   //text sizes
   static final double textLarge = 32;
@@ -16,4 +18,14 @@ class Styles {
   static final double largeSize = 24;
   static final double mediumSize = 16;
   static final double smallSize = 8;
+}
+
+class LoginColors {
+  static const Color backgroundColor = Color(0xFFF7F3EC);
+
+  static const Color primaryColor = Color(0xFF392B24);
+
+  static const Color goldColor = Color(0xFFC49A55);
+
+  static const Color secondaryText = Color(0xFF82786F);
 }

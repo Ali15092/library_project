@@ -27,9 +27,7 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               //Image
               const SizedBox(height: 25),
-              Center(
-                child: Image.asset('assets/library_logo.png', height: 100),
-              ),
+              Center(child: Image.asset('assets/Books.png', height: 130)),
               //Text
               const SizedBox(height: 25),
 

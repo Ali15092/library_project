@@ -21,7 +21,7 @@ class Styles {
 }
 
 class LoginColors {
-  static const Color backgroundColor = Color(0xFFF7F3EC);
+  static const Color backgroundColor = Color(0xFF574840);
 
   static const Color primaryColor = Color(0xFF392B24);
 

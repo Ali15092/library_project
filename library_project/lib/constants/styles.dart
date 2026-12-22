@@ -4,10 +4,10 @@ class Styles {
   const Styles._();
 
   //colors
-  static const Color scaffoldColor = Color(0xFF696C76);
-  static const Color cardColor = Color(0xFF373737);
-  static const Color fontColor = Color(0xFFFFFFFF);
-  static const Color borderColor = Color(0xFFFFC107);
+  static const Color scaffoldColor = Color(0xffb5cad4);
+  static const Color cardColor = Color(0xffffffff);
+  static const Color fontColor = Color.fromARGB(255, 0, 0, 0);
+  static const Color borderColor = Color.fromARGB(255, 169, 160, 131);
 
   //text sizes
   static final double textLarge = 32;

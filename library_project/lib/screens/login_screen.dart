@@ -1,5 +1,3 @@
-import 'package:library_project/components/my_elevated_button.dart';
-import 'package:library_project/constants/myWidgets.dart';
 import 'package:library_project/screens/signin_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:library_project/constants/styles.dart';
@@ -141,7 +139,16 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         TextButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) {
+                                  return SigninScreen();
+                                },
+                              ),
+                            );
+                          },
                           child: const Text(
                             'Sign Up',
                             style: TextStyle(

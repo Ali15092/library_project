@@ -1,11 +1,37 @@
 class Book {
-  final String title;
+  final String name;
   final String author;
-  final int numberOfIt;
-  final String image;
-  final String category;
+  final String description;
+  final int copies;
   final double price;
-  final String descreption;
+  final String category;
+  final String image;
 
-  const new({required this.title, required this.author, required this.numberOfIt, required this.image, required this.category, required this.price, required this.descreption});
+  const new({
+    required this.name,
+    required this.author,
+    required this.copies,
+    required this.image,
+    required this.category,
+    required this.price,
+    required this.description,
+  });
+  factory Book.fromJson(jsonData) {
+    return Book(
+      name: jsonData['name'],
+      author: jsonData['author'],
+      copies: jsonData['copoies'],
+      image: jsonData['image'],
+      category: jsonData['category'],
+      price: jsonData['price'],
+      description: jsonData['description'],
+    );
+  }
+
+  String isAvailable() {
+    if (this.copies > 0)
+      return ("yes");
+    else
+      return ("No");
+  }
 }

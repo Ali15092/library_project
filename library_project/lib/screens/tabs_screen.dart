@@ -35,7 +35,7 @@ class _TabsScreenState extends State<TabsScreen> {
             selectedScreenIndex = index;
           }),
           currentIndex: selectedScreenIndex,
-          backgroundColor: const Color(0xff2a4159),
+          backgroundColor: const Color.fromARGB(255, 30, 93, 160),
           items: [
             BottomNavigationBarItem(
               icon: Icon(Icons.shopping_cart),

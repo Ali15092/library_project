@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:library_project/components/my_elevated_button.dart';
 import 'package:library_project/constants/styles.dart';
 import 'package:library_project/models/book.dart';
@@ -57,13 +55,13 @@ class BookDetailsScreen extends StatelessWidget {
               MyElevatedButton(
                 text: "add to favorite",
                 color: Colors.redAccent,
-                ontap: () => print("hi"),
+                ontap: () {},
               ),
               SizedBox(height: 10),
               MyElevatedButton(
                 text: "add to orders",
                 color: Colors.green[500],
-                ontap: () => print("hi"),
+                ontap: () => ("hi"),
               ),
             ],
           ),

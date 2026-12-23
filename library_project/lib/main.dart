@@ -1,4 +1,6 @@
+import 'package:library_project/screens/login_screen.dart';
 import 'package:library_project/screens/tabs_screen.dart';
+import 'package:library_project/services/logIn.dart';
 import 'package:library_project/services/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -16,7 +18,10 @@ class MyApp extends StatelessWidget {
       create: (BuildContext context) {
         return Testing();
       },
-      child: MaterialApp(debugShowCheckedModeBanner: false, home: TabsScreen()),
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: LoginScreen(),
+      ),
     );
   }
 }

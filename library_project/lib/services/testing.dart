@@ -3,7 +3,7 @@ import 'package:library_project/models/order.dart';
 import 'package:material_ui/material_ui.dart';
 
 class Testing extends ChangeNotifier {
-  List<Book> bookList = const [
+  List<Book> bookList = [
     Book(
       name: "name",
       author: "author",
@@ -141,7 +141,7 @@ class Testing extends ChangeNotifier {
     ),
   ];
 
-  List<Book> favoriteBooks = const [
+  List<Book> favoriteBooks = [
     //   Book(
     //     name: "name",
     //     author: "author",
@@ -533,7 +533,7 @@ class Testing extends ChangeNotifier {
   List<Order> orders = [Order(orderStatus: "waiting", orderdAt: "12-10-2020")];
 
   void addBookToFavorite(Book book) {
-    bookList.add(book);
+    favoriteBooks.add(book);
     notifyListeners();
   }
 

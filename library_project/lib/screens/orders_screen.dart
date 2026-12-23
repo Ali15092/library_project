@@ -64,6 +64,7 @@ class OrdersScreen extends StatelessWidget {
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
+                            trailing: Text(order.orderStatus),
                           ),
                         );
                       },

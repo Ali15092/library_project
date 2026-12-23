@@ -1,4 +1,5 @@
 import 'package:library_project/screens/signin_screen.dart';
+import 'package:library_project/screens/tabs_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:library_project/constants/styles.dart';
 
@@ -12,6 +13,15 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   bool isPasswordVisible = false;
+  final _phoneController = TextEditingController();
+  final _passwordController = TextEditingController();
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+    _phoneController;
+    _passwordController;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 35),
                     TextField(
+                      controller: _phoneController,
                       keyboardType: TextInputType.phone,
                       decoration: InputDecoration(
                         hintText: 'Phone Number',
@@ -82,6 +93,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 20),
                     TextField(
+                      controller: _passwordController,
                       obscureText: !isPasswordVisible,
                       decoration: InputDecoration(
                         hintText: 'Password',
@@ -110,7 +122,30 @@ class _LoginScreenState extends State<LoginScreen> {
                       width: double.infinity,
                       height: 55,
                       child: ElevatedButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          if (_phoneController.text == "1234" &&
+                              _passwordController.text == "1234") {
+                            Navigator.push(
+                              (context),
+                              MaterialPageRoute(
+                                builder: (context) {
+                                  return TabsScreen();
+                                },
+                              ),
+                            );
+                          } else {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: ((context) => AlertDialog(
+                                  title: Text(
+                                    "password or phone number is fault ",
+                                  ),
+                                )),
+                              ),
+                            );
+                          }
+                        },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: LoginColors.primaryColor,
                           foregroundColor: Colors.white,

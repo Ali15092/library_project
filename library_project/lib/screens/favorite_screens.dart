@@ -29,6 +29,8 @@ class FavoriteScreens extends StatelessWidget {
                   SizedBox(height: Styles.smallSize),
                   Expanded(
                     child: ListView.builder(
+                      physics: ScrollPhysics.bouncing(),
+
                       itemCount: testing.favoriteBooks.length,
                       itemBuilder: (context, int index) {
                         final Book book = testing.favoriteBooks[index];

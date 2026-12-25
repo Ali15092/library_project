@@ -30,6 +30,8 @@ class OrdersScreen extends StatelessWidget {
                   SizedBox(height: Styles.smallSize),
                   Expanded(
                     child: ListView.builder(
+                      physics: ScrollPhysics.bouncing(),
+
                       itemCount: testing.orders.length,
                       itemBuilder: (context, int index) {
                         final Order order = testing.orders[index];

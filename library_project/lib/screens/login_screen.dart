@@ -17,7 +17,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   @override
   void dispose() {
-    // TODO: implement dispose
     super.dispose();
     _phoneController;
     _passwordController;
@@ -199,6 +198,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ],
           ),
+          physics: ScrollPhysics.neverScrollable(),
         ),
       ),
     );

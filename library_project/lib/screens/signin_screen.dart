@@ -59,6 +59,7 @@ class SigninScreen extends StatelessWidget {
             ],
           ),
         ),
+        physics: ScrollPhysics.neverScrollable(),
       ),
     );
   }

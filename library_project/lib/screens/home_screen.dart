@@ -15,6 +15,8 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Styles.scaffoldColor,
       body: SingleChildScrollView(
+        physics: ScrollPhysics.bouncing(),
+
         child: Padding(
           padding: MyWidgets.edges(),
           child: Column(

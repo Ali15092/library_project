@@ -3,7 +3,7 @@ import 'package:library_project/components/my_grid_view.dart';
 import 'package:library_project/constants/styles.dart';
 import 'package:library_project/constants/myWidgets.dart';
 import 'package:library_project/models/book.dart';
-import 'package:library_project/services/testing.dart';
+import 'package:library_project/services/Testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -25,6 +25,7 @@ class HomeScreen extends StatelessWidget {
                 height: 50,
                 child: SearchBar(
                   leading: Icon(Icons.search),
+  final List<Book> books = Testing().
                   hintText: "search book",
                 ),
               ),

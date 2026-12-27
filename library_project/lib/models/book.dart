@@ -1,4 +1,5 @@
 class Book {
+  final int id;
   final String name;
   final String author;
   final String description;
@@ -6,32 +7,33 @@ class Book {
   final double price;
   final String category;
   final String image;
+  final String? returnDate;
 
   const new({
+    required this.id,
     required this.name,
     required this.author,
     required this.copies,
-    required this.image,
-    required this.category,
     required this.price,
-    required this.description,
+    this.description = '',
+    this.category = '',
+    this.image = '',
+    this.returnDate,
   });
+
   factory Book.fromJson(jsonData) {
     return Book(
+      id: jsonData['id'] ?? jsonData['book_id'],
       name: jsonData['name'],
       author: jsonData['author'],
-      copies: jsonData['copoies'],
-      image: jsonData['image'],
-      category: jsonData['category'],
-      price: jsonData['price'],
-      description: jsonData['description'],
+      copies: jsonData['copies'],
+      price: (jsonData['price'] as num).toDouble(),
+      description: jsonData['description'] ?? '',
+      category: jsonData['category'] ?? '',
+      image: jsonData['image_path'] ?? '',
+      returnDate: jsonData['return_date'],
     );
   }
 
-  String isAvailable() {
-    if (this.copies > 0)
-      return ("yes");
-    else
-      return ("No");
-  }
+  String isAvailable() => copies > 0 ? 'yes' : 'No';
 }

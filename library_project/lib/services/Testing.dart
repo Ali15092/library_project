@@ -5,23 +5,26 @@ import 'package:library_project/services/getFavoriteBook.dart';
 import 'package:library_project/services/get_order.dart';
 import 'package:material_ui/material_ui.dart';
 
+
+enum status { initial, loading, loaded }
 class Testing extends ChangeNotifier {
+  status s = status.loading;
   List<Book> allBooks = [];
   List<Book> favoriteBooks = [];
   List<Order> orders = [];
-  Future<List<Book>> getBookList() async {
+  getBookList() async {
     allBooks = await GetAllBooks().getAllBooks();
-    return allBooks;
+    s = status.loaded;
+    notifyListeners();
   }
 
-  Future<List<Book>> getFavoriteBook() async {
+  getFavoriteBook() async {
     favoriteBooks = await GetFavoriteBook().getFavoriteBook();
-    return favoriteBooks;
+    notifyListeners();
   }
 
-  Future<List<Order>> getOrders() async {
+  getOrders() async {
     orders = await OrderService().getOrders();
-    return orders;
+    notifyListeners();
   }
-
 }

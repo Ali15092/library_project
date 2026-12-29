@@ -22,7 +22,7 @@ class _OrderDetailsState extends State<OrderDetails> {
   final _picker = ImagePicker();
   @override
   Widget build(BuildContext context) {
-    List<Book> books = widget.order.order;
+    List<Book> books = [];
     int numberOfbook = books.length;
     double price = 0;
     for (int i = 0; i < numberOfbook; i++) {

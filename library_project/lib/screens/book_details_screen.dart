@@ -60,7 +60,7 @@ class BookDetailsScreen extends StatelessWidget {
                     text: "add to favorite",
                     color: Colors.redAccent,
                     ontap: () {
-                      testing.addBookToFavorite(book);
+                      //testing.addBookToFavorite(book);
                     },
                   ),
                   SizedBox(height: 10),
@@ -68,7 +68,7 @@ class BookDetailsScreen extends StatelessWidget {
                     text: "add to orders",
                     color: Colors.green[500],
                     ontap: () {
-                      testing.addBookToOrder(book);
+                      //testing.addBookToOrder(book);
                     },
                   ),
                 ],

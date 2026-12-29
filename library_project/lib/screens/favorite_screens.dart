@@ -5,8 +5,19 @@ import 'package:library_project/services/Testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-class FavoriteScreens extends StatelessWidget {
+class FavoriteScreens extends StatefulWidget {
   FavoriteScreens({super.key});
+
+  @override
+  State<FavoriteScreens> createState() => _FavoriteScreensState();
+}
+
+class _FavoriteScreensState extends State<FavoriteScreens> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<Testing>().getFavoriteBook();
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:library_project/components/my_choice_chip.dart';
 import 'package:library_project/components/my_grid_view.dart';
 import 'package:library_project/constants/styles.dart';
@@ -9,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 class HomeScreen extends StatelessWidget {
   new({super.key});
   @override
-  final List<Book> books = Testing().bookList;
+  final List<Book> books = [];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -25,24 +27,26 @@ class HomeScreen extends StatelessWidget {
                 height: 50,
                 child: SearchBar(
                   leading: Icon(Icons.search),
-  final List<Book> books = Testing().
                   hintText: "search book",
                 ),
               ),
               SizedBox(height: Styles.smallSize),
-              SizedBox(
-                height: 50,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    MyChoiceChip(text: "All", selected: true),
-                    MyChoiceChip(text: "Kids"),
-                    MyChoiceChip(text: "Science"),
-                    MyChoiceChip(text: "History"),
-                    MyChoiceChip(text: "Novel"),
-                  ],
+              if (Testing().s == status.loading)
+                CircularProgressIndicator()
+              else
+                SizedBox(
+                  height: 50,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      MyChoiceChip(text: "All", selected: true),
+                      MyChoiceChip(text: "Kids"),
+                      MyChoiceChip(text: "Science"),
+                      MyChoiceChip(text: "History"),
+                      MyChoiceChip(text: "Novel"),
+                    ],
+                  ),
                 ),
-              ),
               MyGridViewBuilder(books: books),
             ],
           ),

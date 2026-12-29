@@ -1,82 +1,62 @@
-import 'package:library_project/components/my_elevated_button.dart';
-import 'package:library_project/constants/styles.dart';
-import 'package:library_project/models/book.dart';
-import 'package:library_project/services/Testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:library_project/components/book_component.dart';
+import 'package:library_project/components/common.dart';
+import 'package:library_project/constants/data.dart';
+import 'package:library_project/l10n/app_strings.dart';
+import 'package:library_project/models/book.dart';
+import 'package:library_project/provider/cart_provider.dart';
+import 'package:library_project/provider/favorite_provider.dart';
 
 class BookDetailsScreen extends StatelessWidget {
-  const new({super.key, required this.book});
+  const BookDetailsScreen({super.key, required this.book});
   final Book book;
+
   @override
   Widget build(BuildContext context) {
-    return Consumer<Testing>(
-      builder: (BuildContext context, testing, Widget? child) {
-        return Scaffold(
-          backgroundColor: Styles.scaffoldColor,
-          body: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 50),
-                    child: Center(child: Image.asset(book.image, width: 170)),
-                  ),
-                  SizedBox(height: 10),
-                  Container(
-                    transformAlignment: Alignment.topLeft,
-                    child: Text(
-                      "Inforamation",
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  Container(
-                    alignment: Alignment.topLeft,
-                    padding: EdgeInsets.only(left: 16),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      color: Colors.white,
-                      border: BoxBorder.all(color: Colors.blueGrey),
-                    ),
-                    child: Text(
-                      "Title : ${book.name}\nAuthor : ${book.author}\nDescreption : ${book.description}\nPrice : ${book.price}\$\nAvailable :${book.isAvailable()}\nCategory : ${book.category}",
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 10),
-
-                  MyElevatedButton(
-                    text: "add to favorite",
-                    color: Colors.redAccent,
-                    ontap: () {
-                      //testing.addBookToFavorite(book);
-                    },
-                  ),
-                  SizedBox(height: 10),
-                  MyElevatedButton(
-                    text: "add to orders",
-                    color: Colors.green[500],
-                    ontap: () {
-                      //testing.addBookToOrder(book);
-                    },
-                  ),
-                ],
-              ),
-            ),
+    final available = book.copies > 0;
+    final favorites = context.watch<FavoriteProvider>();
+    final isFavorite = favorites.favoriteBook.any((b) => b.id == book.id);
+    // لا نسمح بالإضافة قبل أن تصل قائمة المفضلة
+    final ready = favorites.getAllBooksStatus == ServiceStatus.loaded;
+    return Scaffold(
+      appBar: AppBar(title: Text(book.name)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Center(child: BookImage(book.image, width: 170)),
+          const SizedBox(height: 16),
+          Text('${context.tr('author')}: ${book.author}'),
+          if (book.category.isNotEmpty)
+            Text('${context.tr('category')}: ${book.category}'),
+          Text('${context.tr('price')}: ${book.price}\$'),
+          Text(context.tr(available ? 'available' : 'unavailable')),
+          const SizedBox(height: 8),
+          Text(book.description),
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
+            label: Text(context.tr(isFavorite ? 'in_fav' : 'add_fav')),
+            onPressed: isFavorite || !ready ? null : () async {
+              final added = context.tr('added');
+              final error = await context
+                  .read<FavoriteProvider>()
+                  .addBookToFavorite(book.id);
+              if (context.mounted) showMessage(context, error ?? added);
+            },
           ),
-        );
-      },
+          FilledButton.icon(
+            icon: const Icon(Icons.add_shopping_cart),
+            label: Text(context.tr('add_cart')),
+            onPressed: available
+                ? () {
+                    context.read<CartProvider>().add(book);
+                    showMessage(context, context.tr('added'));
+                  }
+                : null,
+          ),
+        ],
+      ),
     );
   }
 }

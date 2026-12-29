@@ -1,7 +1,7 @@
+import 'package:library_project/constants/data.dart';
 import 'package:library_project/models/order.dart';
 import 'package:library_project/services/orders_service.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:library_project/constants/data.dart';
 
 class OrderProvider extends ChangeNotifier {
   List<Order> orders = [];
@@ -14,7 +14,6 @@ class OrderProvider extends ChangeNotifier {
   Future<void> getAllOrders() async {
     getAllOrdersStatus = ServiceStatus.loading;
     notifyListeners();
-
     try {
       orders = await OrdersService().getOrders();
       getAllOrdersStatus = ServiceStatus.loaded;
@@ -29,7 +28,6 @@ class OrderProvider extends ChangeNotifier {
     order = null;
     getOrderDetailsStatus = ServiceStatus.loading;
     notifyListeners();
-
     try {
       order = await OrdersService().getOrderDetails(id);
       getOrderDetailsStatus = ServiceStatus.loaded;
@@ -40,23 +38,36 @@ class OrderProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<String?> createOrder(Map<int, DateTime> items) async {
+  /// ينشئ الطلب ثم يرفع صورة الفاتورة
+  Future<({bool created, String? error})> checkout(
+      Map<int, DateTime> items, String imagePath) async {
+    final int? id;
     try {
-      await OrdersService().createOrder(items);
+      id = await OrdersService().createOrder(items);
+    } catch (e) {
+      return (created: false, error: e.toString());
+    }
+    String? error;
+    try {
+      if (id == null) {
+        error = 'Order id missing in response';
+      } else {
+        await OrdersService().payOrder(id, imagePath);
+      }
+    } catch (e) {
+      error = e.toString();
+    }
+    await getAllOrders();
+    return (created: true, error: error);
+  }
+
+  Future<String?> payOrder(int orderId, String imagePath) async {
+    try {
+      await OrdersService().payOrder(orderId, imagePath);
       await getAllOrders();
       return null;
     } catch (e) {
       return e.toString();
     }
   }
-
-  Future<String?> payOrder(int orderId, String imagePath) async {
-  try {
-    await OrdersService().payOrder(orderId, imagePath);
-    await getAllOrders();
-    return null;
-  } catch (e) {
-    return e.toString();
-  }
-}
 }

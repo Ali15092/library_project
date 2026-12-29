@@ -1,12 +1,12 @@
-import 'package:library_project/constants/myWidgets.dart';
-import 'package:library_project/constants/styles.dart';
-import 'package:library_project/models/book.dart';
-import 'package:library_project/services/Testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:library_project/components/book_component.dart';
+import 'package:library_project/components/common.dart';
+import 'package:library_project/provider/favorite_provider.dart';
+import 'package:library_project/screens/book_details_screen.dart';
 
 class FavoriteScreens extends StatefulWidget {
-  FavoriteScreens({super.key});
+  const FavoriteScreens({super.key});
 
   @override
   State<FavoriteScreens> createState() => _FavoriteScreensState();
@@ -16,68 +16,36 @@ class _FavoriteScreensState extends State<FavoriteScreens> {
   @override
   void initState() {
     super.initState();
-    context.read<Testing>().getFavoriteBook();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<FavoriteProvider>().getFavorites();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<Testing>(
-      builder: (BuildContext context, testing, Widget? child) {
-        return Scaffold(
-          backgroundColor: Styles.scaffoldColor,
-          body: SafeArea(
-            child: Padding(
-              padding: MyWidgets.edges(),
-              child: Column(
-                children: [
-                  SizedBox(
-                    height: 50,
-                    child: SearchBar(
-                      leading: const Icon(Icons.search),
-                      hintText: 'search book',
-                    ),
-                  ),
-                  SizedBox(height: Styles.smallSize),
-                  Expanded(
-                    child: ListView.builder(
-                      physics: ScrollPhysics.bouncing(),
-
-                      itemCount: testing.favoriteBooks.length,
-                      itemBuilder: (context, int index) {
-                        final Book book = testing.favoriteBooks[index];
-                        return Padding(
-                          padding: const EdgeInsets.all(2.0),
-                          child: ListTile(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadiusGeometry.circular(8),
-                            ),
-                            tileColor: Styles.cardColor,
-                            leading: Image.asset(book.image),
-                            title: Text(
-                              book.name,
-                              style: TextStyle(
-                                color: Styles.fontColor,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            subtitle: Text(
-                              book.author,
-                              style: TextStyle(
-                                color: Styles.fontColor,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
+    final provider = context.watch<FavoriteProvider>();
+    final books = provider.favoriteBook;
+    return StatusView(
+      status: provider.getAllBooksStatus,
+      error: provider.errorMessage,
+      isEmpty: books.isEmpty,
+      onRetry: provider.getFavorites,
+      child: ListView.builder(
+        itemCount: books.length,
+        itemBuilder: (_, i) => Card(
+          child: ListTile(
+            leading: BookImage(books[i].image, width: 50),
+            title: Text(books[i].name),
+            subtitle: Text(books[i].author),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => BookDetailsScreen(book: books[i]),
               ),
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

@@ -4,47 +4,33 @@ import 'package:library_project/helper/Api.dart';
 import 'package:library_project/models/order.dart';
 
 class OrdersService {
+  Future<String?> _token() => const FlutterSecureStorage().read(key: 'token');
+
   Future<List<Order>> getOrders() async {
-  final token = await const FlutterSecureStorage().read(key: 'token');
-
-  final List<dynamic> data =
-      await Api().get(url: '${Links.baseUrl}/orders', token: token);
-
-  final List<dynamic> list =
-      data.isNotEmpty && data.first is List ? data.first : data;
-
-  return list.map((item) => Order.fromJson(item)).toList();
-}
-
-Future<void> payOrder(int orderId, String imagePath) async {
-  final token = await const FlutterSecureStorage().read(key: 'token');
-
-  await Api().postImage(
-    url: '${Links.baseUrl}/orders/$orderId/payment',
-    field: 'image',
-    filePath: imagePath,
-    token: token,
-  );
-}
-
-  Future<Order> getOrderDetails(int id) async {
-    final token = await const FlutterSecureStorage().read(key: 'token');
-
-    final response = await Api().get(
-      url: '${Links.baseUrl}/orders/$id',
-      token: token,
+    final List<dynamic> data = await Api().get(
+      url: '${Links.baseUrl}/orders',
+      token: await _token(),
     );
-
-    return Order.fromJson(response['data'] ?? response);
+    final List<dynamic> list = data.isNotEmpty && data.first is List
+        ? data.first
+        : data;
+    return list.map((item) => Order.fromJson(item)).toList();
   }
 
+  Future<Order> getOrderDetails(int id) async {
+    final response = await Api().get(
+      url: '${Links.baseUrl}/orders/$id',
+      token: await _token(),
+    );
+    print('ORDER DETAILS: $response');
+    return Order.fromJson(response['order'] ?? response['data'] ?? response);
+  }
 
-  Future<void> createOrder(Map<int, DateTime> items) async {
-    final token = await const FlutterSecureStorage().read(key: 'token');
-
-    await Api().postJson(
+  /// يرجع رقم الطلب الجديد، أو null إذا لم يوجد في الرد
+  Future<int?> createOrder(Map<int, DateTime> items) async {
+    final response = await Api().postJson(
       url: '${Links.baseUrl}/orders',
-      token: token,
+      token: await _token(),
       body: {
         'items': items.entries
             .map(
@@ -60,7 +46,17 @@ Future<void> payOrder(int orderId, String imagePath) async {
             .toList(),
       },
     );
+    if (response is! Map) return null;
+    final data = response['data'] ?? response['order'] ?? response;
+    return data is Map ? int.tryParse('${data['id']}') : null;
   }
 
-
+  Future<void> payOrder(int orderId, String imagePath) async {
+    await Api().postImage(
+      url: '${Links.baseUrl}/orders/$orderId/payment',
+      field: 'image',
+      filePath: imagePath,
+      token: await _token(),
+    );
+  }
 }

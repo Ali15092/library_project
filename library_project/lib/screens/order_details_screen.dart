@@ -1,117 +1,96 @@
-import 'dart:io';
-
-import 'package:image_picker/image_picker.dart';
-import 'package:library_project/constants/myWidgets.dart';
-import 'package:library_project/constants/styles.dart';
-import 'package:library_project/models/book.dart';
-import 'package:library_project/models/order.dart';
-import 'package:library_project/services/Testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
+import 'package:library_project/components/common.dart';
+import 'package:library_project/l10n/app_strings.dart';
+import 'package:library_project/provider/order_provider.dart';
 
 class OrderDetails extends StatefulWidget {
-  const new({super.key, required this.order});
-  final Order order;
+  const OrderDetails({super.key, required this.orderId});
+  final int orderId;
 
   @override
   State<OrderDetails> createState() => _OrderDetailsState();
 }
 
 class _OrderDetailsState extends State<OrderDetails> {
-  File? _image;
-  final _picker = ImagePicker();
+  String? _imagePath;
+  bool _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() async {
+    if (mounted) {
+      await context.read<OrderProvider>().getOrderDetails(widget.orderId);
+    }
+  }
+
+  Future<void> _pick() async {
+    final file = await ImagePicker()
+        .pickImage(source: ImageSource.gallery, imageQuality: 80);
+    if (file != null && mounted) setState(() => _imagePath = file.path);
+  }
+
+  Future<void> _pay() async {
+    setState(() => _sending = true);
+    final error = await context
+        .read<OrderProvider>()
+        .payOrder(widget.orderId, _imagePath!);
+    if (!mounted) return;
+    setState(() => _sending = false);
+    showMessage(context, error ?? context.tr('receipt_sent'));
+    if (error == null) {
+      setState(() => _imagePath = null);
+      await _load();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    List<Book> books = [];
-    int numberOfbook = books.length;
-    double price = 0;
-    for (int i = 0; i < numberOfbook; i++) {
-      price += books[i].price;
-    }
-
-    pickImage() async {
-      final pickedFile = await _picker.pickImage(source: ImageSource.gallery);
-      if (pickedFile != null) {
-        _image = File(pickedFile.path);
-        setState(() {});
-      }
-    }
-
-    return Consumer<Testing>(
-      builder: (BuildContext context, testing, Widget? child) {
-        return Scaffold(
-          backgroundColor: Styles.scaffoldColor,
-          body: SafeArea(
-            child: Padding(
-              padding: MyWidgets.edges(),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
+    final provider = context.watch<OrderProvider>();
+    final order = provider.order;
+    return Scaffold(
+      appBar: AppBar(
+          title: Text('${context.tr('order')} #${widget.orderId}')),
+      body: StatusView(
+        status: provider.getOrderDetailsStatus,
+        error: provider.detailsError,
+        isEmpty: order == null,
+        onRetry: _load,
+        child: order == null
+            ? const SizedBox()
+            : ListView(
+                padding: const EdgeInsets.all(16),
                 children: [
-                  SizedBox(
-                    height: 50,
-                    child: SearchBar(
-                      leading: const Icon(Icons.search),
-                      hintText: 'search book',
+                  Text('${context.tr('total')}: ${order.totalPrice}\$'),
+                  Text(context.tr(order.isPaid ? 'paid' : 'unpaid')),
+                  for (final book in order.books)
+                    ListTile(
+                      title: Text(book.name),
+                      subtitle: Text(
+                          '${book.author}\n${context.tr('return_date')}: ${book.returnDate ?? '-'}'),
+                      trailing: Text('${book.price}\$'),
                     ),
-                  ),
-                  SizedBox(height: 20),
-                  Text("Number of book :$numberOfbook"),
-                  Text("total price : "),
-                  Text("date of send "),
-                  Row(
-                    children: [
-                      TextButton(
-                        onPressed: () {
-                          pickImage();
-                        },
-                        child: Text("select photo for bill "),
+                  if (!order.isPaid) ...[
+                    OutlinedButton(
+                        onPressed: _pick,
+                        child: Text(context.tr('receipt'))),
+                    if (_imagePath != null) ...[
+                      Image.file(File(_imagePath!), height: 200),
+                      FilledButton(
+                        onPressed: _sending ? null : _pay,
+                        child: Text(context.tr('send_receipt')),
                       ),
-                      SizedBox(width: 40),
-                      _image == null
-                          ? Text("no image picket")
-                          : SizedBox(height: 45, child: Image.file(_image!)),
                     ],
-                  ),
-
-                  SizedBox(height: Styles.smallSize),
-                  Expanded(
-                    child: ListView.builder(
-                      itemCount: books.length,
-                      itemBuilder: (context, int index) {
-                        return Padding(
-                          padding: const EdgeInsets.all(2.0),
-                          child: ListTile(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadiusGeometry.circular(8),
-                            ),
-                            tileColor: Styles.cardColor,
-                            leading: Image.asset(books[index].image),
-                            title: Text(
-                              books[index].name,
-                              style: TextStyle(
-                                color: Styles.fontColor,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            subtitle: Text(
-                              books[index].author,
-                              style: TextStyle(
-                                color: Styles.fontColor,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+                  ],
                 ],
               ),
-            ),
-          ),
-        );
-      },
+      ),
     );
   }
 }

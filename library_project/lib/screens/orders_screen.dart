@@ -1,83 +1,61 @@
-import 'package:library_project/constants/myWidgets.dart';
-import 'package:library_project/constants/styles.dart';
-import 'package:library_project/models/order.dart';
-import 'package:library_project/screens/order_details_screen.dart';
-import 'package:library_project/services/Testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:library_project/components/common.dart';
+import 'package:library_project/l10n/app_strings.dart';
+import 'package:library_project/provider/order_provider.dart';
+import 'package:library_project/screens/order_details_screen.dart';
 
-class OrdersScreen extends StatelessWidget {
-  OrdersScreen({super.key});
+class OrdersScreen extends StatefulWidget {
+  const OrdersScreen({super.key});
+
+  @override
+  State<OrdersScreen> createState() => _OrdersScreenState();
+}
+
+class _OrdersScreenState extends State<OrdersScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<OrderProvider>().getAllOrders();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<Testing>(
-      builder: (BuildContext context, testing, Widget? child) {
-        return Scaffold(
-          backgroundColor: Styles.scaffoldColor,
-          body: SafeArea(
-            child: Padding(
-              padding: MyWidgets.edges(),
-              child: Column(
-                children: [
-                  SizedBox(
-                    height: 50,
-                    child: SearchBar(
-                      leading: const Icon(Icons.search),
-                      hintText: 'search book',
-                    ),
+    final provider = context.watch<OrderProvider>();
+    final orders = provider.orders;
+    return StatusView(
+      status: provider.getAllOrdersStatus,
+      error: provider.ordersError,
+      isEmpty: orders.isEmpty,
+      onRetry: provider.getAllOrders,
+      child: RefreshIndicator(
+        onRefresh: provider.getAllOrders,
+        child: ListView.builder(
+          itemCount: orders.length,
+          itemBuilder: (_, i) {
+            final order = orders[i];
+            final key = 'status_${order.orderStatus}';
+            final status = context.tr(key);
+            return Card(
+              child: ListTile(
+                title: Text('${context.tr('order')} #${order.id}'),
+                subtitle: Text(
+                  '${context.tr('date of order')}: ${order.returnDate}',
+                ),
+                trailing: Text(status == key ? order.orderStatus : status),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => OrderDetails(orderId: order.id),
                   ),
-                  SizedBox(height: Styles.smallSize),
-                  Expanded(
-                    child: ListView.builder(
-                      physics: ScrollPhysics.bouncing(),
-
-                      itemCount: testing.orders.length,
-                      itemBuilder: (context, int index) {
-                        final Order order = testing.orders[index];
-                        return Padding(
-                          padding: const EdgeInsets.all(2.0),
-                          child: ListTile(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) {
-                                    return OrderDetails(order: order);
-                                  },
-                                ),
-                              );
-                            },
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadiusGeometry.circular(8),
-                            ),
-                            tileColor: Styles.cardColor,
-                            title: Text(
-                              order.orderStatus,
-                              style: TextStyle(
-                                color: Styles.fontColor,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Text(
-                              "hello",
-                              style: TextStyle(
-                                color: Styles.fontColor,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            trailing: Text(order.orderStatus),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
-        );
-      },
+            );
+          },
+        ),
+      ),
     );
   }
 }

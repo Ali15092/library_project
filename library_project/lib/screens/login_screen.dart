@@ -1,204 +1,154 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:flutter/services.dart';
+import 'package:library_project/components/common.dart';
+import 'package:library_project/l10n/app_strings.dart';
+import 'package:library_project/provider/authonticating_provider.dart';
+import 'package:library_project/screens/forgot_password_screen.dart';
 import 'package:library_project/screens/signin_screen.dart';
 import 'package:library_project/screens/tabs_screen.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:library_project/constants/styles.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:library_project/constants/links.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
   @override
-  State<LoginScreen> createState() {
-    return _LoginScreenState();
-  }
+  State<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  bool isPasswordVisible = false;
-  final _phoneController = TextEditingController();
-  final _passwordController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  final _phone = TextEditingController();
+  final _password = TextEditingController();
+  bool _hidden = true;
+
   @override
   void dispose() {
+    _phone.dispose();
+    _password.dispose();
     super.dispose();
-    _phoneController;
-    _passwordController;
   }
+
+  Future<void> _showAdminDialog() {
+    return showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(context.tr('admin_title')),
+        content: const SelectableText(Links.dashboardUrl),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(context.tr('close')),
+          ),
+          FilledButton(
+            onPressed: () => launchUrl(
+              Uri.parse(Links.dashboardUrl),
+              mode: LaunchMode.externalApplication,
+            ),
+            child: Text(context.tr('open_dashboard')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _login() async {
+    if (!_formKey.currentState!.validate()) return;
+    final error = await context.read<AuthProvider>().login(
+      _phone.text.trim(),
+      _password.text,
+    );
+    if (!mounted) return;
+    if (error != null) return showMessage(context, error);
+    final auth = context.read<AuthProvider>();
+    if (auth.user?.isAdmin ?? false) {
+      await auth.logout();
+      await const FlutterSecureStorage().delete(key: 'token');
+      if (!mounted) return;
+      _password.clear();
+      await _showAdminDialog();
+      return;
+    }
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const TabsScreen()),
+    );
+  }
+
+  void _open(Widget screen) =>
+      Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
 
   @override
   Widget build(BuildContext context) {
+    final loading = context.watch<AuthProvider>().isLoading;
     return Scaffold(
-      backgroundColor: LoginColors.backgroundColor,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 25),
+      appBar: AppBar(actions: const [LanguageButton()]),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Form(
+          key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              //Image
-              const SizedBox(height: 25),
-              Center(child: Image.asset('assets/Books.png', height: 130)),
-              //Text
-              const SizedBox(height: 25),
-
-              Container(
-                padding: const EdgeInsets.all(25),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(25),
-                  border: Border.all(color: LoginColors.goldColor, width: 1),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 20,
-                      spreadRadius: 2,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
+              Image.asset('assets/Books.png', height: 130),
+              const SizedBox(height: 16),
+              Text(
+                context.tr('welcome'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 24),
+              TextFormField(
+                controller: _phone,
+                keyboardType: TextInputType.phone,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(10),
+                ],
+                decoration: InputDecoration(
+                  labelText: context.tr('phone'),
+                  prefixIcon: const Icon(Icons.phone),
                 ),
-                child: Column(
-                  children: [
-                    const Text(
-                      'Welcome',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        color: LoginColors.primaryColor,
-                      ),
+                validator: (v) => validatePhone(context, v),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _password,
+                obscureText: _hidden,
+                decoration: InputDecoration(
+                  labelText: context.tr('password'),
+                  prefixIcon: const Icon(Icons.lock),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _hidden ? Icons.visibility_off : Icons.visibility,
                     ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Sign in to continue to your library',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: LoginColors.secondaryText,
-                      ),
-                    ),
-                    const SizedBox(height: 35),
-                    TextField(
-                      controller: _phoneController,
-                      keyboardType: TextInputType.phone,
-                      decoration: InputDecoration(
-                        hintText: 'Phone Number',
-                        prefixIcon: const Icon(
-                          Icons.phone,
-                          color: LoginColors.secondaryText,
-                        ),
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    TextField(
-                      controller: _passwordController,
-                      obscureText: !isPasswordVisible,
-                      decoration: InputDecoration(
-                        hintText: 'Password',
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            isPasswordVisible
-                                ? Icons.visibility
-                                : Icons.visibility_off,
-                            color: LoginColors.secondaryText,
-                          ),
-                          onPressed: () {
-                            setState(() {
-                              isPasswordVisible = !isPasswordVisible;
-                            });
-                          },
-                        ),
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 30),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 55,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          if (_phoneController.text == "1234" &&
-                              _passwordController.text == "1234") {
-                            Navigator.push(
-                              (context),
-                              MaterialPageRoute(
-                                builder: (context) {
-                                  return TabsScreen();
-                                },
-                              ),
-                            );
-                          } else {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: ((context) => AlertDialog(
-                                  title: Text(
-                                    "password or phone number is fault ",
-                                  ),
-                                )),
-                              ),
-                            );
-                          }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: LoginColors.primaryColor,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                        ),
-                        child: const Text(
-                          'LOGIN',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Text(
-                          "Don't have an account? ",
-                          style: TextStyle(
-                            color: LoginColors.secondaryText,
-                            fontSize: 14,
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) {
-                                  return SigninScreen();
-                                },
-                              ),
-                            );
-                          },
-                          child: const Text(
-                            'Sign Up',
-                            style: TextStyle(
-                              color: LoginColors.primaryColor,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                    onPressed: () => setState(() => _hidden = !_hidden),
+                  ),
                 ),
+                validator: (v) =>
+                    (v ?? '').isEmpty ? context.tr('required') : null,
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  onPressed: () => _open(const ForgotPasswordScreen()),
+                  child: Text(context.tr('forgot')),
+                ),
+              ),
+              FilledButton(
+                onPressed: loading ? null : _login,
+                child: loading
+                    ? const CircularProgressIndicator()
+                    : Text(context.tr('login')),
+              ),
+              TextButton(
+                onPressed: () => _open(const SigninScreen()),
+                child: Text(context.tr('signup')),
               ),
             ],
           ),
-          physics: ScrollPhysics.neverScrollable(),
         ),
       ),
     );

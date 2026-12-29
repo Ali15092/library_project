@@ -1,3 +1,5 @@
+import 'package:library_project/constants/links.dart';
+
 class Book {
   final int id;
   final String name;
@@ -27,10 +29,13 @@ class Book {
       name: jsonData['name'],
       author: jsonData['author'],
       copies: jsonData['copies'],
-      price: (jsonData['price'] as num).toDouble(),
+      price: double.parse('${jsonData['price']}'),
       description: jsonData['description'] ?? '',
       category: jsonData['category'] ?? '',
-      image: jsonData['image_path'] ?? '',
+      image: (jsonData['image_path'] ?? '').toString().replaceFirst(
+        '127.0.0.1',
+        Links.host,
+      ),
       returnDate: jsonData['return_date'],
     );
   }

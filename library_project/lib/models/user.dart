@@ -8,7 +8,7 @@ class User {
     return User(
       phone: jsonData['phone'],
       name: jsonData['name'],
-      isAdmin: jsonData['isAdmin'],
+      isAdmin: jsonData['is_admin'] == 1 || jsonData['is_admin'] == true,
     );
   }
 }

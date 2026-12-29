@@ -6,7 +6,6 @@ class Order {
   final bool isPaid;
   final double totalPrice;
   final String orderStatus;
-  final String orderedAt;
   final List<Book> books;
 
   new({
@@ -15,7 +14,6 @@ class Order {
     this.isPaid = false,
     this.totalPrice = 0,
     required this.orderStatus,
-    required this.orderedAt,
     this.books = const [], required String orderdAt,
   });
 
@@ -26,7 +24,6 @@ class Order {
       isPaid: jsonData['is_paid'] == true || jsonData['is_paid'] == 1,
       totalPrice: double.tryParse('${jsonData['totalPrice']}') ?? 0,
       orderStatus: jsonData['order_status'],
-      orderedAt: jsonData['ordered_at'],
       books: ((jsonData['books'] ?? []) as List)
           .map((item) => Book.fromJson(item))
           .toList(), orderdAt: '',

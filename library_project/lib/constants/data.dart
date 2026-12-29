@@ -1,0 +1,1 @@
+enum ServiceStatus {initial,loading,loaded,error}
